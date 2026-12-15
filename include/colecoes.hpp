@@ -14,15 +14,15 @@ class Catalogo {
     std::map<IdSensor, T> itens_;
 public:
     bool inserir(const IdSensor& id, const T& item) {
-        // TODO 01: inserir somente quando a chave ainda não existir.
-        (void)id;
-        (void)item;
-        return false;
+        // emplace nao substitui: se a chave ja existe (pela ordem de IdSensor),
+        // o item guardado fica intacto e o second do resultado vale false.
+        return itens_.emplace(id, item).second;
     }
     const T* buscar(const IdSensor& id) const {
-        // TODO 01: localizar sem criar entrada; nullptr indica ausência.
-        (void)id;
-        return nullptr;
+        // find nao cria entrada (ao contrario de operator[]); end() indica ausencia.
+        const auto it = itens_.find(id);
+        if (it == itens_.end()) return nullptr;
+        return &it->second;
     }
     bool remover(const IdSensor& id) {
         // TODO 02: true somente quando uma entrada for removida.
