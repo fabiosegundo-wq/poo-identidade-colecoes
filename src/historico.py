@@ -17,6 +17,9 @@ class Historico:
         # Fornecido: C++ usa size_t; Python precisa rejeitar negativos.
         if limite < 0:
             raise ValueError("limite deve ser nao negativo")
-        # TODO 02: até limite leituras em nova lista, na ordem de chegada.
-        # Não remover elementos do histórico original.
-        return []
+        # Zero tratado a parte: self._leituras[-0:] e o mesmo que [0:] e devolveria tudo.
+        if limite == 0:
+            return []
+        # A fatia cria uma lista nova (mesmas medicoes imutaveis), na ordem de chegada;
+        # limite maior que o historico devolve todas, sem erro.
+        return self._leituras[-limite:]

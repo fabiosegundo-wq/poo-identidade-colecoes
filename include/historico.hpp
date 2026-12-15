@@ -9,9 +9,11 @@ public:
     void registrar(const Medicao& leitura) { leituras_.push_back(leitura); }
     std::size_t quantidade() const { return leituras_.size(); }
     std::vector<Medicao> ultimas(std::size_t limite) const {
-        // TODO 02: devolver até limite leituras, na ordem de chegada.
-        // Consulta sem remoção: o histórico original deve permanecer intacto.
-        (void)limite;
-        return {};
+        // Limita antes de subtrair: size() - limite com limite maior daria
+        // estouro de size_t (numero enorme). Com limite 0, inicio == end().
+        const std::size_t quantos = limite < leituras_.size() ? limite : leituras_.size();
+        const auto inicio = leituras_.end() - static_cast<std::ptrdiff_t>(quantos);
+        // Novo vetor com copias, na ordem de chegada; o historico nao muda.
+        return std::vector<Medicao>(inicio, leituras_.end());
     }
 };
