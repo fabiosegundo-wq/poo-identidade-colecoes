@@ -19,19 +19,19 @@ Preencha antes e depois da execução. Explique com suas palavras; resultados de
 
 | Situação | Minha previsão | Evidência C++ e Python |
 |---|---|---|
-| Remover chave existente duas vezes | preencher | preencher |
-| Consultar 0, 2 e 100 últimas leituras de [12, 12, 15] | preencher | preencher |
-| Limpar a coleção devolvida e consultar novamente | preencher | preencher |
-| Remover cadastro e consultar histórico independente | preencher | preencher |
+| Remover chave existente duas vezes | primeira `true` e a quantidade cai; segunda `false`, sem mexer nas outras chaves | Testes `02: remover existente...` e `02: segunda remocao retorna False` passam; `make run` mostra `Removida: true` |
+| Consultar 0, 2 e 100 últimas leituras de [12, 12, 15] | `[]`, `[12, 15]` e `[12, 12, 15]`; a quantidade continua 3 | `make run`: `Historico: 3 \| Recentes: 2`, `Recente: 12 %`, `Recente: 15 %`; os testes conferem 0, 1, 2, 3 e 100 |
+| Limpar a coleção devolvida e consultar novamente | o histórico não muda, porque a consulta devolve outra coleção | Teste `copia.clear()` seguido de `ultimas(3) == [12, 12, 15]` passa nas duas linguagens |
+| Remover cadastro e consultar histórico independente | o histórico continua com todas as ocorrências | `Removida: true \| Historico preservado: 3` |
 
-1. Descreva seu algoritmo para `ultimas`, sobretudo o caso zero. Cite a decisão de fronteira que precisou adaptar em cada linguagem.
-2. A consulta limita a memória do histórico? Para apenas exibir os últimos dez valores, quando bastaria esta consulta e quando seria necessário descartar dados antigos? O que se perde ao descartar?
-3. Compare posse e referências: se o chamador ainda tem uma medição Python, apagar a entrada do catálogo a destrói? E um ponteiro C++ para uma entrada removida pode continuar sendo usado?
-4. Escolha uma alternativa rejeitada (eliminar repetições, retornar a coleção interna, ordenar por valor ou guardar apenas uma soma). Indique qual requisito ela violaria e um cenário em que seria útil.
+1. **Algoritmo de `ultimas`.** Calculo quantos itens devolver, `min(limite, tamanho)`, e copio do ponto `fim - quantos` até o fim, mantendo a ordem de chegada. Em C++ a fronteira delicada é o `size_t`: `size() - limite` com limite maior que o tamanho daria um número enorme; por isso limito antes de subtrair, e limite 0 dá `inicio == end()`, vetor vazio. Em Python a fatia `[-limite:]` já aceita limite maior que a lista, mas `[-0:]` é igual a `[0:]` e devolveria tudo; por isso trato zero antes.
+2. **Memória.** Não limita: a consulta só lê, e `registrar` continua acrescentando sem descartar. Para só exibir os dez últimos, a consulta basta enquanto a memória comporta o histórico inteiro e as leituras antigas ainda servem (auditoria, médias, gráficos). Descartar seria necessário se o histórico crescesse sem fim num equipamento com pouca memória; aí `registrar` teria de remover a mais antiga (um *buffer* circular), e perderíamos as ocorrências antigas e a contagem total.
+3. **Posse e referências.** Em Python, apagar a entrada só remove a referência do dicionário; se o chamador ainda guarda a `Medicao`, ela continua viva (o coletor só a libera quando ninguém mais a referencia), e como é imutável ninguém a altera. Em C++ o `map` é dono dos itens: `erase` destrói o item, e um ponteiro obtido por `buscar` antes passa a apontar para memória liberada; usá-lo é comportamento indefinido.
+4. **Alternativa rejeitada: eliminar repetições.** Guardar só valores distintos violaria "repetições são ocorrências": `[12, 12, 15]` viraria `[12, 15]`, `quantidade()` daria 2 e uma tendência estável sumiria. Seria útil para listar quais valores distintos já apareceram, como uma tabela de estados possíveis de um sensor discreto.
 
 ## Evidências da entrega
 
-- Comando local, resultado e commit testado:
-- URL da execução de Actions desse commit:
-- Um diagnóstico de falha encontrado e como o corrigiu:
-- Limite observado dos testes: o que ainda exige inspeção/explicação?
+- **Comando local, resultado e commit testado:** `make test ETAPA=02` → `OK C++ etapa 02`, `OK Python etapa 02`, `OK etapa 02 cumulativa (C++ e Python)`, no commit da branch `pratica/02-historico`; etapa 01 → `OK etapa 01 cumulativa (C++ e Python)` no commit `1f6c079`.
+- **URL da execução de Actions desse commit:** está na descrição de cada PR.
+- **Diagnóstico de falha:** sem o tratamento do zero, o Python falha com `FALHA Python: 02: ultimas(0) deve retornar valores [], na ordem de chegada, com unidade %`, enquanto o C++ passa. A causa é `[-0:]` ser igual a `[0:]`. Corrigi devolvendo `[]` quando `limite == 0`.
+- **Limite dos testes:** os testes conferem o comportamento público, mas não provam que o C++ não usa um ponteiro depois de `remover`, nem que a explicação de identidade e memória está correta. Isso depende de revisão do diff e da defesa oral.
