@@ -6,14 +6,14 @@ Preencha antes e depois da execução. Explique com suas palavras; resultados de
 
 | Situação | Minha previsão antes de executar | Evidência observada e explicação |
 |---|---|---|
-| Duas instâncias com LT-101: identidade e igualdade | preencher | preencher |
-| Inserir 12% e depois 99% com a mesma tag | preencher | preencher |
-| Buscar outra instância da mesma tag | preencher | preencher |
-| Buscar chave ausente e consultar leitura zero | preencher | preencher |
+| Duas instâncias com LT-101: identidade e igualdade | `a` e `b` são objetos distintos (identidade falsa); `alias` é o próprio `a`; `a == b` é verdadeiro porque a igualdade compara a tag | `make run`: `Mesma instancia: false \| Alias: true \| Iguais: true` (Python com `False/True`). `&a == &b` e `a is b` comparam instâncias; `==` compara o identificador do domínio |
+| Inserir 12% e depois 99% com a mesma tag | primeira `true`; segunda `false`, e 12% continua guardado | `Primeira: true`, `Duplicada: false`, `Preservada: 12 %`. A chave já existia; recusar antes de atribuir preserva valor e unidade |
+| Buscar outra instância da mesma tag | encontra o item de 12%, porque a busca é pela chave equivalente, não pelo objeto usado na inserção | `buscar(b)` devolve o item inserido com `a`: `Preservada: 12 %` |
+| Buscar chave ausente e consultar leitura zero | ausente: `nullptr`/`None` e a quantidade não muda; leitura 0 é um valor válido encontrado | Testes `01: busca ausente nao altera quantidade` e `01: zero nao representa ausencia` passam. Ausência é indicada pelo ponteiro nulo/`None`, nunca pelo valor 0 |
 
-1. De onde vêm os dois `second` do C++? Por que o `map` precisa de ordem e o `dict` precisa de hash e igualdade?
-2. Qual comportamento mudaria se cada tentativa sobrescrevesse o cadastro? Em que requisito essa alternativa seria adequada?
-3. Por que um conjunto de tags não substitui o catálogo de medições? Hashes diferentes para objetos iguais seriam aceitáveis?
+1. **Os dois `second`.** O primeiro vem do retorno de `emplace`, um `std::pair<iterator, bool>`: `.second` é o `bool` que diz se houve nova entrada. O segundo vem do elemento do `map`, um `std::pair<const IdSensor, T>`: em `it->second`, `second` é o item guardado. O `std::map` é uma árvore ordenada: ele decide se duas chaves são a mesma por equivalência (`!(a < b) && !(b < a)`), por isso precisa de `operator<`. O `dict` é uma tabela de espalhamento: o `hash` escolhe onde procurar e `==` confirma que é a mesma chave.
+2. **Sobrescrever.** Inserir 99% depois de 12% devolveria sucesso e o cadastro passaria a 99%, perdendo o primeiro valor sem aviso. Seria adequado se o requisito fosse "guardar o estado mais recente de cada sensor" (por exemplo, a última configuração ou leitura atual), uma operação de atualização (*upsert*), e não um cadastro que recusa duplicatas.
+3. **Conjunto de tags.** Um `set` só diz quais chaves existem; o catálogo associa cada chave a uma medição (valor e unidade), que é o que a busca devolve. Hashes diferentes para objetos iguais não são aceitáveis: dois `IdSensor("LT-101")` cairiam em posições diferentes, o `dict` guardaria duas entradas para a mesma tag e a busca por outra instância falharia. O contrário (chaves diferentes com o mesmo hash) é aceitável: é uma colisão, e `==` desempata.
 
 ## Etapa 02 — remover, consultar e pensar na memória (até 350 palavras)
 

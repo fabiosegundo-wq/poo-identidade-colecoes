@@ -17,12 +17,15 @@ class Catalogo(Generic[T]):
         self._itens: dict[IdSensor, T] = {}
 
     def inserir(self, id: IdSensor, item: T) -> bool:
-        # TODO 01: recusar duplicata e preservar o primeiro item.
-        return False
+        # Verifica antes de atribuir: self._itens[id] = item substituiria o primeiro item.
+        if id in self._itens:
+            return False
+        self._itens[id] = item
+        return True
 
     def buscar(self, id: IdSensor) -> T | None:
-        # TODO 01: consultar sem criar entrada; None indica ausência.
-        return None
+        # get consulta sem criar a chave; None indica ausencia.
+        return self._itens.get(id)
 
     def remover(self, id: IdSensor) -> bool:
         # TODO 02: True somente quando uma entrada for removida.
